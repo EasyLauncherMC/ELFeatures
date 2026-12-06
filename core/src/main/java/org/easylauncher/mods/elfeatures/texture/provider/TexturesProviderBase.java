@@ -19,17 +19,22 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 abstract class TexturesProviderBase<K, D extends TexturesData, P> {
 
-    protected static final String EASYX_TEXTURES_URL_PATTERN = "http://textures.easyxcdn.net/users/%s.json";
+    protected static final String EASYX_TEXTURES_URL_PATTERN = "http://textures.easyxcdn.net/users/%s/%s/%s.json";
     protected static final String MOJANG_TEXTURES_URL_PATTERN = "https://sessionserver.mojang.com/session/minecraft/profile/%s";
 
     protected static final int CONNECT_TIMEOUT_MS = 3000;
     protected static final int READ_TIMEOUT_MS = 3000;
     private static final int MAX_ATTEMPTS = 3;
+    private static final char[] HEX_DIGITS = "0123456789abcdef".toCharArray();
 
     protected final String userAgent;
     protected final LoggerAdapter logger;
@@ -136,6 +141,33 @@ abstract class TexturesProviderBase<K, D extends TexturesData, P> {
     }
 
     // -------------- INTERNAL -----------------------------------------------------------------------------------------
+
+    protected static String formatEasyxTexturesUrl(String username) {
+        String hash = sha1Hex(username.toLowerCase(Locale.ROOT));
+        return String.format(
+                EASYX_TEXTURES_URL_PATTERN,
+                hash.substring(0, 2),
+                hash.substring(2, 4),
+                hash
+        );
+    }
+
+    private static String sha1Hex(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-1").digest(value.getBytes(StandardCharsets.UTF_8));
+            char[] hex = new char[digest.length * 2];
+
+            for (int i = 0; i < digest.length; i++) {
+                int b = digest[i] & 0xFF;
+                hex[i * 2] = HEX_DIGITS[b >>> 4];
+                hex[i * 2 + 1] = HEX_DIGITS[b & 0x0F];
+            }
+
+            return new String(hex);
+        } catch (NoSuchAlgorithmException cause) {
+            throw new RuntimeException(cause);
+        }
+    }
 
     @SneakyThrows
     protected final UUID idOfProfile(GameProfile profile) {
