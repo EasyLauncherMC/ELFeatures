@@ -47,7 +47,7 @@ public final class MixinSkinProvider {
     }
 
     public static Property easyxTextures(GameProfile profile) {
-        return ELFeaturesMod.authlibEasyxTexturesProvider().loadTexturesProperty(profile);
+        return ELFeaturesMod.authlibEasyxTexturesProvider().deferredTexturesProperty(profile);
     }
 
 }
