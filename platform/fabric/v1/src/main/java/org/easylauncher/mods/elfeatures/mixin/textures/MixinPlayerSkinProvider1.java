@@ -1,20 +1,16 @@
 package org.easylauncher.mods.elfeatures.mixin.textures;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.SignatureState;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTextures;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.Property;
 import org.easylauncher.mods.elfeatures.ELFeaturesMod;
-import org.easylauncher.mods.elfeatures.texture.TexturesInspector;
-import org.easylauncher.mods.elfeatures.texture.model.AuthlibTexturesPayload;
-import org.easylauncher.mods.elfeatures.texture.provider.AuthlibEasyxTexturesProvider;
+import org.easylauncher.mods.elfeatures.shared.mixin.util.EasyxTexturesUnpacker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-import java.util.Base64;
 import java.util.Map;
 
 public final class MixinPlayerSkinProvider1 {
@@ -76,7 +72,7 @@ public final class MixinPlayerSkinProvider1 {
                 MinecraftSessionService sessionService,
                 Property property
         ) {
-            MinecraftProfileTextures easyxTextures = easyxTexturesOrNull(property);
+            MinecraftProfileTextures easyxTextures = EasyxTexturesUnpacker.unpackOrNull(property);
             return easyxTextures != null ? easyxTextures : sessionService.unpackTextures(property);
         }
 
@@ -97,49 +93,10 @@ public final class MixinPlayerSkinProvider1 {
                 MinecraftSessionService sessionService,
                 Property property
         ) {
-            MinecraftProfileTextures easyxTextures = easyxTexturesOrNull(property);
+            MinecraftProfileTextures easyxTextures = EasyxTexturesUnpacker.unpackOrNull(property);
             return easyxTextures != null ? easyxTextures : sessionService.unpackTextures(property);
         }
 
-    }
-
-    public static MinecraftProfileTextures easyxTexturesOrNull(Property property) {
-        if (AuthlibEasyxTexturesProvider.DEFERRED_TEXTURES_PROPERTY.equals(property.name())) {
-            Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> textures =
-                    ELFeaturesMod.authlibEasyxTexturesProvider().loadTexturesMap(property.value());
-
-            if (textures.isEmpty())
-                return MinecraftProfileTextures.EMPTY;
-
-            return new MinecraftProfileTextures(
-                    textures.get(MinecraftProfileTexture.Type.SKIN),
-                    textures.get(MinecraftProfileTexture.Type.CAPE),
-                    textures.get(MinecraftProfileTexture.Type.ELYTRA),
-                    SignatureState.SIGNED
-            );
-        }
-
-        try {
-            byte[] decodedData = Base64.getDecoder().decode(property.value());
-            AuthlibTexturesPayload payload = ELFeaturesMod.authlibEasyxTexturesProvider().parseTexturesPayload(decodedData);
-            Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> textures = payload.getTextures();
-
-            boolean foundEasyX = textures.values().stream()
-                    .map(MinecraftProfileTexture::getUrl)
-                    .anyMatch(TexturesInspector::hasEasyxDomain);
-
-            if (foundEasyX) {
-                return new MinecraftProfileTextures(
-                        textures.get(MinecraftProfileTexture.Type.SKIN),
-                        textures.get(MinecraftProfileTexture.Type.CAPE),
-                        textures.get(MinecraftProfileTexture.Type.ELYTRA),
-                        SignatureState.SIGNED
-                );
-            }
-        } catch (Throwable ignored) {
-        }
-
-        return null;
     }
 
 }
