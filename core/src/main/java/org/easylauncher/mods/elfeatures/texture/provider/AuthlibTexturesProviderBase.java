@@ -55,10 +55,13 @@ abstract class AuthlibTexturesProviderBase<K> extends TexturesProviderBase<K, Au
     }
 
     public Map<Type, MinecraftProfileTexture> loadTexturesMap(K key, Map<Type, MinecraftProfileTexture> textures) {
+        if (textures != null && !textures.isEmpty())
+            return textures;
+
         if (textures == null || textures instanceof ImmutableMap)
             textures = new HashMap<>();
 
-        if (!textures.isEmpty() || !validateKey(key))
+        if (!validateKey(key))
             return textures;
 
         AuthlibTexturesData loaded = texturesCache.get(key);

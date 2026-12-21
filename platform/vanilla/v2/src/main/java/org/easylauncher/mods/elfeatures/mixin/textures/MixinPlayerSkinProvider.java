@@ -85,7 +85,7 @@ public final class MixinPlayerSkinProvider {
             Property packedTextures = sessionService.getPackedTextures(profile);
 
             if (packedTextures == null)
-                packedTextures = ELFeaturesMod.authlibEasyxTexturesProvider().loadTexturesProperty(profile);
+                packedTextures = ELFeaturesMod.authlibEasyxTexturesProvider().deferredTexturesProperty(profile);
 
             return packedTextures;
         }

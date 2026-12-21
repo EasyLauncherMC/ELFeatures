@@ -26,7 +26,7 @@ public final class MixinSkinManager {
             Property packedTextures = sessionService.getPackedTextures(profile);
 
             if (packedTextures == null)
-                packedTextures = ELFeaturesMod.authlibEasyxTexturesProvider().loadTexturesProperty(profile);
+                packedTextures = ELFeaturesMod.authlibEasyxTexturesProvider().deferredTexturesProperty(profile);
 
             return packedTextures;
         }
@@ -47,7 +47,7 @@ public final class MixinSkinManager {
             Property packedTextures = sessionService.getPackedTextures(profile);
 
             if (packedTextures == null)
-                packedTextures = ELFeaturesMod.authlibEasyxTexturesProvider().loadTexturesProperty(profile);
+                packedTextures = ELFeaturesMod.authlibEasyxTexturesProvider().deferredTexturesProperty(profile);
 
             return packedTextures;
         }
@@ -68,7 +68,7 @@ public final class MixinSkinManager {
             Property packedTextures = sessionService.getPackedTextures(profile);
 
             if (packedTextures == null)
-                packedTextures = ELFeaturesMod.authlibEasyxTexturesProvider().loadTexturesProperty(profile);
+                packedTextures = ELFeaturesMod.authlibEasyxTexturesProvider().deferredTexturesProperty(profile);
 
             return packedTextures;
         }

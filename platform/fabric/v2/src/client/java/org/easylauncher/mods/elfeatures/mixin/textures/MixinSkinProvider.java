@@ -24,7 +24,7 @@ public final class MixinSkinProvider {
         )
         private Property redirect_getPackedTextures(MinecraftSessionService sessionService, GameProfile profile) {
             Property packedTextures = sessionService.getPackedTextures(profile);
-            return packedTextures != null ? packedTextures : ELFeaturesMod.authlibEasyxTexturesProvider().loadTexturesProperty(profile);
+            return packedTextures != null ? packedTextures : ELFeaturesMod.authlibEasyxTexturesProvider().deferredTexturesProperty(profile);
         }
 
     }
@@ -41,7 +41,7 @@ public final class MixinSkinProvider {
         )
         private Property redirect_getPackedTextures(SessionService sessionService, GameProfile profile) {
             Property packedTextures = sessionService.getPackedTextures(profile);
-            return packedTextures != null ? packedTextures : ELFeaturesMod.authlibEasyxTexturesProvider().loadTexturesProperty(profile);
+            return packedTextures != null ? packedTextures : ELFeaturesMod.authlibEasyxTexturesProvider().deferredTexturesProperty(profile);
         }
 
     }
