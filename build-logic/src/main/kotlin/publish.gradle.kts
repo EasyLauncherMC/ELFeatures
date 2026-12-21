@@ -3,8 +3,6 @@ import elfeatures.gradle.model.ModuleSpec
 plugins {
     java
     `maven-publish`
-    signing
-    id("tech.yanand.maven-central-publish")
 }
 
 val spec: ModuleSpec = ext["spec"] as ModuleSpec
@@ -14,10 +12,6 @@ val isSnapshot = version.toString().endsWith("-SNAPSHOT")
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(spec.javaVersion)
-}
-
-mavenCentral {
-    authToken = System.getenv("PUBLISH_AUTH_TOKEN")?:"unknown"
 }
 
 tasks.register<Jar>("javadocJarStub") {
@@ -32,15 +26,13 @@ tasks.register<Jar>("sourcesJarStub") {
 
 publishing {
     repositories {
-        // a snapshot goes to our own repository and never to Central
-        if (isSnapshot) {
-            maven("https://reposilite.easylauncher.org/snapshots/") {
-                name = "EasyLauncherSnapshots"
+        val repoPath = if (isSnapshot) "snapshots" else "releases"
+        maven("https://reposilite.easylauncher.org/$repoPath/") {
+            name = if (isSnapshot) "EasyLauncherSnapshots" else "EasyLauncherReleases"
 
-                credentials {
-                    username = lookup("repo.username", "SNAPSHOTS_REPO_USERNAME")
-                    password = lookup("repo.password", "SNAPSHOTS_REPO_PASSWORD")
-                }
+            credentials {
+                username = lookup("repo.username", "REPO_USERNAME", "SNAPSHOTS_REPO_USERNAME")
+                password = lookup("repo.password", "REPO_PASSWORD", "SNAPSHOTS_REPO_PASSWORD")
             }
         }
     }
@@ -89,13 +81,7 @@ publishing {
     }
 }
 
-signing {
-    // only Central asks for a signature: a snapshot and a local publish are both to go through without a key
-    setRequired({ !isSnapshot && gradle.taskGraph.allTasks.none { it is PublishToMavenLocal } })
-    sign(publishing.publications["maven"])
-}
-
-fun lookup(propertyKey: String, envVariableKey: String): String? =
+fun lookup(propertyKey: String, vararg envVariableKeys: String): String? =
     findProperty("easylauncher.$propertyKey") as? String
         ?: System.getProperty("easylauncher.$propertyKey", "").takeIf(String::isNotEmpty)
-        ?: System.getenv(envVariableKey)?.takeIf(String::isNotEmpty)
+        ?: envVariableKeys.firstNotNullOfOrNull { System.getenv(it)?.takeIf(String::isNotEmpty) }

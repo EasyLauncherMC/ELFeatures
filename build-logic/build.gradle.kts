@@ -20,7 +20,6 @@ dependencies {
     implementation("net.minecraftforge.renamer:net.minecraftforge.renamer.gradle.plugin:1.1.0")
     implementation("org.spongepowered:mixingradle:0.7-SNAPSHOT")
     implementation("com.gradleup.shadow:com.gradleup.shadow.gradle.plugin:9.6.1")
-    implementation("tech.yanand.maven-central-publish:tech.yanand.maven-central-publish.gradle.plugin:1.3.0")
 
     // every plugin of the build sees ASM from here first, and left alone it resolves to a 9.2 that can't read
     // the Java 21 class files Ornithe's feather constants are compiled to
